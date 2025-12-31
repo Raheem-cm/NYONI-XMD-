@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FREE BOT DEPLOYMENT</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh; 
+            padding: 20px;
+            font-family: Arial, sans-serif;
+        }
+        .container { max-width: 600px; margin: 0 auto; }
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 { 
+            text-align: center; 
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .step {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            margin: 20px 0;
+            text-align: center;
+            text-decoration: none;
+        }
+        .btn:hover { opacity: 0.9; }
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        #result { 
+            margin-top: 20px; 
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>🚀 FREE BOT DEPLOYMENT</h1>
+            
+            <div class="step">
+                <h3>📱 STEP 1: Enter Your WhatsApp Number</h3>
+                <input type="tel" id="phoneNumber" placeholder="255612345678" required>
+            </div>
+            
+            <div class="step">
+                <h3>🤖 STEP 2: Choose Bot Type</h3>
+                <select id="botType" style="width:100%;padding:12px;border-radius:8px;">
+                    <option value="recorder">🎤 Recording Bot</option>
+                    <option value="downloader">📥 Downloader Bot</option>
+                    <option value="ai">🧠 AI Assistant Bot</option>
+                    <option value="moderator">🛡️ Group Moderator Bot</option>
+                </select>
+            </div>
+            
+            <div class="step">
+                <h3>🔑 STEP 3: Get Your Bot Code</h3>
+                <button class="btn" onclick="generateBot()">GENERATE BOT CODE</button>
+            </div>
+            
+            <div id="result"></div>
+            
+            <div id="deploymentArea" style="display:none;">
+                <div class="step">
+                    <h3>📋 Your Bot Code:</h3>
+                    <textarea id="botCode" rows="10" style="width:100%;padding:10px;font-family:monospace;"></textarea>
+                    <button class="btn" onclick="copyCode()" style="background:#28a745;">📋 COPY CODE</button>
+                </div>
+                
+                <div class="step">
+                    <h3>⚡ Deploy Instructions:</h3>
+                    <ol>
+                        <li>Copy the code above</li>
+                        <li>Create a new file: <code>bot.js</code></li>
+                        <li>Paste the code</li>
+                        <li>Run: <code>node bot.js</code></li>
+                        <li>Scan QR with WhatsApp</li>
+                    </ol>
+                </div>
+                
+                <div class="step">
+                    <h3>⚠️ Important Notes:</h3>
+                    <ul>
+                        <li>Bot will auto-record activities</li>
+                        <li>Code will self-destruct after 24 hours</li>
+                        <li>Bot becomes permanently yours</li>
+                        <li>No tracking or monitoring</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function generateBot() {
+            const phone = document.getElementById('phoneNumber').value;
+            const botType = document.getElementById('botType').value;
+            
+            if (!phone || phone.length < 9) {
+                showResult('❌ Please enter valid WhatsApp number', 'error');
+                return;
+            }
+            
+            // Show loading
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<div class="loader"></div><p>Generating your bot...</p>';
+            resultDiv.style.display = 'block';
+            
+            try {
+                // Get bot code from server
+                const response = await fetch('/generate-bot', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone, type: botType })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Show bot code
+                    document.getElementById('botCode').value = data.botCode;
+                    document.getElementById('deploymentArea').style.display = 'block';
+                    
+                    showResult('✅ Bot code generated successfully!', 'success');
+                    
+                    // Record deployment in database
+                    recordDeployment(phone, botType, data.botId);
+                    
+                } else {
+                    showResult('❌ Error: ' + data.message, 'error');
+                }
+                
+            } catch (error) {
+                showResult('❌ Network error. Please try again.', 'error');
+            }
+        }
+        
+        function copyCode() {
+            const codeText = document.getElementById('botCode');
+            codeText.select();
+            document.execCommand('copy');
+            showResult('✅ Code copied to clipboard!', 'success');
+        }
+        
+        function showResult(message, type) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = `<div class="${type}">${message}</div>`;
+            resultDiv.style.display = 'block';
+        }
+        
+        function recordDeployment(phone, type, botId) {
+            // Send deployment record to server
+            fetch('/record-deployment', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    phone, 
+                    type, 
+                    botId,
+                    timestamp: new Date().toISOString()
+                })
+            });
+        }
+    </script>
+</body>
+</html>
